@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Нейросети в медицине — 5 реальных применений</title>
+
+  <style>
+/*Адаптив для планшетов и телефонов */
+@media (max-width:1000px){
+  header.header{flex-direction:column;align-items:flex-start;gap:12px;}
+  nav.topnav{flex-wrap:wrap;justify-content:center;width:100%;}
+  .main{grid-template-columns:1fr;gap:18px;}
+  .sidebar.left,.sidebar.right{order:3;}
+  .content{order:2;}
+  .brand .logo{width:56px;height:56px;}
+  .title h1{font-size:18px;}
+  .title p{font-size:12px;}
+}
+
+@media (max-width:700px){
+  body{padding:20px 12px;}
+  header.header{padding:10px;}
+  .box{padding:14px;}
+  .title h1{font-size:16px;}
+  .glow-text{font-size:18px;}
+  nav.topnav a{font-size:13px;padding:6px 10px;}
+  .media-row{flex-direction:column;align-items:center;}
+  .sidebar{font-size:14px;}
+  footer.site-footer{flex-direction:column;text-align:center;gap:6px;}
+}
+
+@media (max-width:480px){
+  .logo{width:48px;height:48px;font-size:18px;}
+  .title h1{font-size:15px;}
+  .title p{font-size:11px;}
+  .box{padding:12px;}
+  nav.topnav a{font-size:12px;padding:5px 8px;}
+  p,li,dd,dt{font-size:14px;line-height:1.4;}
+  h2,h3{font-size:17px;}
+  .filter-box input,.filter-box button{font-size:14px;}
+}
+
+/*для планшетов*/
+@media (max-width: 1100px) {
+  body {
+    padding: 16px;
+    background-attachment: fixed;
+  }
+
+  header.header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .title h1 {
+    font-size: 18px;
+  }
+
+  .title p {
+    font-size: 13px;
+  }
+
+  nav.topnav {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  nav.topnav a {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .sidebar.left,
+  .sidebar.right {
+    width: 100%;
+    order: 3;
+    background: linear-gradient(180deg, rgba(10,20,40,0.7), rgba(5,10,20,0.7));
+  }
+
+  .content {
+    width: 100%;
+    order: 2;
+  }
+
+  iframe,
+  video,
+  audio {
+    width: 100% !important;
+    height: auto !important;
+    display: block;
+    border-radius: 10px;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+  }
+
+  .wrap {
+    gap: 14px;
+  }
+
+  footer.site-footer {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .logo {
+    width: 50px;
+    height: 50px;
+    font-size: 18px;
+  }
+}
+
+/*для очень маленьких экранов тел <600px*/
+@media (max-width: 600px) {
+  .title h1 {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  p, li, dd, dt {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  nav.topnav a {
+    font-size: 12px;
+  }
+
+  .kicker {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+
+  .box {
+    padding: 14px;
+  }
+
+  iframe {
+    min-height: 200px;
+  }
+}
+
+/* ============ CSS ПЕРЕМЕННЫЕ И ОБЩИЕ СТИЛИ ============ */
+    :root{
+      --max-w: 1100px;
+      --bg-img: url("https://images.unsplash.com/photo-1505751172876-fa1923c5c528?q=80&w=1600&auto=format&fit=crop");
+      --accent1: #1e90ff;
+      --accent2: #0f4c81;
+      --muted: #b8d9ff;
+      --text: #eaf6ff;
+      --radius: 14px;
+      --shadow: 0 18px 50px rgba(2,12,29,0.7);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; color:var(--text); -webkit-font-smoothing:antialiased}
+    a{color:var(--accent1);text-decoration:none}
+    img,video,iframe{max-width:100%;display:block;border-radius:10px}
+
+    body{
+      background-image:
+        linear-gradient(180deg, rgba(3,10,20,0.66), rgba(2,8,14,0.72)),
+        var(--bg-img);
+      background-size:cover;
+      background-position:center;
+      padding:36px 20px;
+      transition: background-position 0.15s, background-size 0.25s;
+    }
+
+    .wrap{max-width:var(--max-w);margin:0 auto;display:flex;flex-direction:column;gap:22px}
+
+    .box{
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0.01));
+      border-radius:var(--radius);
+      border:1px solid rgba(255,255,255,0.06);
+      box-shadow:var(--shadow);
+      padding:18px;
+      position:relative;
+      backdrop-filter: blur(6px);
+      overflow:hidden;
+    }
+
+    .edge {
+      position:absolute;inset:-6px;border-radius:calc(var(--radius) + 6px);
+      pointer-events:none;
+      background: linear-gradient(90deg, rgba(30,144,255,0.12), rgba(15,76,129,0.08));
+      filter: blur(10px);
+      z-index:-1;
+    }
+<!-- Скрипт --
+
+    /* ============ HEADER ============ */
+    header.header{
+      display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 20px;
+    }
+    .brand{display:flex;gap:14px;align-items:center}
+    /* Логотип: пульс + неоновое свечение, усиливается при hover */
+    .logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 20px;
+      animation: pulseLogo 2.5s ease-in-out infinite, glowLogo 3s ease-in-out infinite alternate;
+      box-shadow: 0 0 15px rgba(30,144,255,0.6), 0 0 30px rgba(15,76,129,0.35);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .logo:hover{
+      transform: scale(1.08);
+      box-shadow: 0 0 28px rgba(30,144,255,0.85), 0 0 64px rgba(15,76,129,0.6);
+    }
+    @keyframes pulseLogo { 0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)} }
+    @keyframes glowLogo {
+      0% { box-shadow: 0 0 8px #1e90ff, 0 0 28px #1e90ff, 0 0 48px #0f4c81; }
+      50% { box-shadow: 0 0 20px #1e90ff, 0 0 50px #1e90ff, 0 0 80px #0f4c81; }
+      100% { box-shadow: 0 0 12px #1e90ff, 0 0 36px #0f4c81, 0 0 60px #0f4c81; }
+    }
+
+    .title h1{margin:0;font-size:20px}
+    .title p{margin:3px 0 0;color:var(--muted);font-size:13px}
+
+    nav.topnav{display:flex;gap:8px;align-items:center}
+    nav.topnav a{position:relative;color:var(--text);padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02);font-weight:600;transition:all .25s ease}
+    nav.topnav a:hover{color:#fff;background:rgba(30,144,255,0.18);transform:translateY(-3px);box-shadow:0 6px 18px rgba(30,144,255,0.08)}
+    nav.topnav a::after{content:"";position:absolute;bottom:-2px;left:10%;width:80%;height:2px;background:linear-gradient(90deg,var(--accent1),var(--accent2));border-radius:999px;opacity:0;transition:all .25s;}
+    nav.topnav a:hover::after{opacity:1;bottom:0;}
+
+    /* ============ LAYOUT ============ */
+    .main{display:grid;grid-template-columns:260px 1fr 260px;gap:20px;align-items:start}
+    .sidebar{padding:14px;border-radius:12px;min-height:120px}
+    .sidebar.left{background:linear-gradient(180deg, rgba(8,22,40,0.44), rgba(6,12,24,0.30))}
+    .sidebar.right{background:linear-gradient(180deg, rgba(6,12,24,0.30), rgba(8,22,40,0.44))}
+    .content{padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(3,20,40,0.34), rgba(2,12,24,0.28))}
+
+    /* ============ ШТОРКА / LEFT SIDEBAR ============ */
+    /* Стили для заголовка и списка; открытие по hover и по .open (js) */
+    .side-title{color:var(--accent1);font-weight:700;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none;transition:color .2s}
+    .side-title .arrow{display:inline-block;transition:transform .25s ease}
+    .side-title:hover{color:#64b5ff}
+    .side-links{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;max-height:0;opacity:0;overflow:hidden;transform:translateY(-10px);transition:all .5s cubic-bezier(.2,.9,.2,1);}
+    /* раскрытие при hover (мышь) */
+    .sidebar.left:hover .side-links{max-height:400px;opacity:1;transform:translateY(0)}
+    /* класс открытого состояния (для click toggle) */
+    .sidebar.left.open .side-links{max-height:400px;opacity:1;transform:translateY(0)}
+    .sidebar.left.open .side-title .arrow{transform:rotate(180deg)}
+    .side-links a{display:block;padding:8px;border-radius:10px;background:rgba(255,255,255,0.01);color:var(--muted);font-weight:600;transition:all .25s}
+    .side-links a:hover{background:rgba(30,144,255,0.18);transform:translateX(6px);box-shadow:0 6px 18px rgba(30,144,255,0.06);color:#fff}
+
+    /* пунктам можно дать поочерёдную анимацию при открытии мышью */
+    @keyframes dropdownFade { 0% {opacity:0;transform:translateY(-10px)} 100% {opacity:1;transform:translateY(0)} }
+    .sidebar.left.open .side-links li{animation:dropdownFade .36s ease forwards}
+    .sidebar.left.open .side-links li:nth-child(1){animation-delay:.08s}
+    .sidebar.left.open .side-links li:nth-child(2){animation-delay:.14s}
+    .sidebar.left.open .side-links li:nth-child(3){animation-delay:.20s}
+    .sidebar.left.open .side-links li:nth-child(4){animation-delay:.26s}
+    .sidebar.left.open .side-links li:nth-child(5){animation-delay:.32s}
+
+    /* ============ ПРОЧИЕ ЭФФЕКТЫ ============ */
+    img{transition:transform .4s ease,filter .4s ease,box-shadow .4s ease}
+    img:hover{transform:scale(1.05);filter:brightness(1.15) saturate(1.05);box-shadow:0 0 20px rgba(30,144,255,0.35)}
+    .media-card:hover{transform:translateY(-5px);box-shadow:0 0 15px rgba(30,144,255,0.2);transition:all .25s ease}
+    .btn:hover{transform:scale(1.03);box-shadow:0 0 12px rgba(30,144,255,0.25)}
+    .kicker{display:inline-block;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),var(--accent2));font-weight:700;color:white;font-size:13px}
+    .glow-text{color:var(--accent1);text-shadow:0 0 6px rgba(30,144,255,0.7);animation:glow 2s ease-in-out infinite alternate}
+    @keyframes glow { 0%{text-shadow:0 0 6px rgba(30,144,255,0.5)}50%{text-shadow:0 0 18px rgba(30,144,255,0.9)}100%{text-shadow:0 0 6px rgba(30,144,255,0.5)} }
+
+    footer.site-footer{display:flex;justify-content:space-between;gap:12px;padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(3,14,26,0.28), rgba(2,8,16,0.2));align-items:center}
+    .foot-left{color:var(--muted)}
+    .foot-right{color:var(--muted);font-size:13px}
+
+    @media (max-width:1000px){
+      .main{grid-template-columns:1fr}
+      .sidebar{order:3}
+      .sidebar.right{order:4}
+    }
+
+  </style>
+</head>
+<body>
+
+<script>
+  // фон немного двигается за курсором — не трогаем
+  document.body.style.transition = 'background-position 0.1s, background-size 0.3s';
+  document.addEventListener('mousemove', e => {
+    document.body.style.backgroundPosition =
+      `${50 + (e.clientX / window.innerWidth - 0.5) * 20}% ${50 + (e.clientY / window.innerHeight - 0.5) * 20}%`;
+    document.body.style.backgroundSize = '105%';
+  });
+  document.addEventListener('mouseleave', () => {
+    document.body.style.backgroundSize = '100%';
+    document.body.style.backgroundPosition = '50% 50%';
+  });
+</script>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="box header">
+    <div class="edge"></div>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">AI</div>
+      <div class="title">
+        <h1>Нейросети в медицине — 5 реальных применений</h1>
+        <p>Современный обзор — диагностика, хирургия, прогнозы</p>
+      </div>
+    </div>
+
+    <nav class="topnav" aria-label="Главная навигация">
+      <a href="#diagnosis">Диагностика</a>
+      <a href="#oncology">Онкология</a>
+      <a href="#mri">МРТ</a>
+      <a href="#surgery">Хирургия</a>
+      <a href="#survival">Прогноз</a>
+    </nav>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main">
+
+    <!-- LEFT SIDEBAR (шторка) -->
+    <aside class="box sidebar left" id="leftSidebar" aria-label="Левый сайдбар">
+      <div class="side-title" id="sideToggle">
+        Навигация
+        <span class="arrow" style="display:inline-block;transform:rotate(0deg);margin-left:6px;">⮟</span>
+      </div>
+
+      <ul class="side-links" id="sideLinks">
+        <li><a href="#diagnosis">CoroNet — COVID-19</a></li>
+        <li><a href="#oncology">Ранняя диагностика рака</a></li>
+        <li><a href="#mri">fastMRI</a></li>
+        <li><a href="#surgery">Робот-ассистирование</a></li>
+        <li><a href="#survival">Nnet-survival</a></li>
+      </ul>
+    </aside>
+
+    
+    <main class="box content" role="main">
+      <section class="article">
+        <div class="kicker">Терминология</div>
+
+        <h2 class="glow-text">Что такое нейронные сети</h2>
+
+        <blockquote style="color:var(--muted);padding:12px;border-left:3px solid rgba(30,144,255,0.4);">
+          <strong style="color:#ff6b6b">Нейронные</strong>
+          <span style="color:orange"> сети</span>
+          <span style="color:yellow"> — это вычислительные </span>
+          <span style="color:green">модели,</span>
+          <span style="color:blue"> созданные по образцу взаимосвязанных нейронов человеческого мозга.</span>
+          <br>
+          Они состоят из слоёв узлов (нейронов), которые обрабатывают и передают информацию. В здравоохранении нейронные сети используются для анализа сложных медицинских данных, выявления закономерностей и построения прогнозов.
+        </blockquote>
+
+        <p>Технологии машинного обучения всё активнее проникают в повседневную жизнь, и мы даже не задумываемся о том, что нашу ленту в Instagram и других социальных сетях сформировал искусственный интеллект. Однако сложно представить более важную сферу применения ИИ, чем медицина: диагностика заболеваний, разработка лекарств и новые методы лечения.</p>
+
+        <p>О том, как работают нейронные сети в медицине и о конкретных системах помощи в принятии врачебных решений — читай дальше.</p>
+      </section>
+
+      <section id="diagnosis" class="article">
+        <h2>1. Диагностика COVID-19</h2>
+
+        <p>Во время пандемии быстрый и точный диагноз был крайне важен. Учёные создали модель <strong>CoroNet</strong> (архитектура Xception). Она обучалась на тысячах рентгеновских снимков и могла различать:</p>
+
+        <ol>
+          <li><em>здоровые лёгкие</em></li>
+          <li><em>пневмонию</em></li>
+          <li><em>COVID-19</em></li>
+        </ol>
+
+        <p>Точность достигала ~95%, что сопоставимо с результатами опытных врачей. <a href="https://arxiv.org/abs/2004.04931?utm_source=chatgpt.com" target="_blank" rel="noopener">Подробнее</a></p>
+
+        <div class="media-row" style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap">
+          <div class="media-card" style="flex:1 1 280px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Cornell_University_seal.svg/150px-Cornell_University_seal.svg.png" alt="Cornell University">
+            <p class="caption" style="text-align:center;color:var(--muted);font-size:13px;margin-top:8px">cornell university</p>
+          </div>
+
+          <div class="media-card" style="flex:1 1 280px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)">
+            <img src="https://tapgo.biz:8443/tmcars/images/original/2025/07/11/19/07/87a66fb8-1ded-4b8e-9679-81be4d02f0b3.jpg" alt="пример изображения">
+            <p class="caption" style="color:var(--muted);font-size:13px;margin-top:8px">пример изображения (сохранено)</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="oncology" class="article">
+        <h2>2. Ранняя диагностика рака груди и кожи</h2>
+
+        <blockquote style="color:var(--muted);padding:12px;border-left:3px solid rgba(30,144,255,0.4);">
+          Одно из самых перспективных применений нейросетей — выявление онкологических заболеваний:
+        </blockquote>
+
+        <ul>
+          <li><strong>Маммография:</strong> нейросети анализируют снимки груди и находят признаки опухоли на ранних стадиях.</li>
+          <li><strong>Дерматология:</strong> ИИ способен по фотографиям кожи отличить злокачественные образования (например, меланому) с высокой точностью.</li>
+        </ul>
+
+        <p>Это позволяет врачам уделять больше внимания пациентам с высоким риском и снижает вероятность пропуска болезни. <a href="https://merehead.com/blog/neural-networks-health-industry-cases/?utm_source=chatgpt.com" target="_blank" rel="noopener">подробнее об исследовании</a></p>
+      </section>
+
+      <section id="mri" class="article">
+        <h2>3. Ускорение МРТ-диагностики</h2>
+        <p><strong>Магнитно-резонансная томография (МРТ)</strong> — процедура долгая и требующая неподвижности пациента. Проект <em>fastMRI</em> (NYU + Meta) применяет нейросети для восстановления снимков из сокращённого объёма данных, что сокращает время сканирования почти в 4 раза.</p>
+
+        <h3>Аудио о МРТ</h3>
+        <audio controls style="width:100%;margin-top:8px">
+          <source src="music.mp3" type="audio/mpeg">
+          Ваш браузер не поддерживает аудио.
+        </audio>
+      </section>
+
+      <section class="article">
+        <h2>Что это даёт пациентам</h2>
+        <dl>
+          <dt>меньше чего?</dt>
+          <dd>меньше стресса</dd>
+
+          <dt>Больше</dt>
+          <dd>Доступности обследований</dd>
+
+          <dt>снижение</dt>
+          <dd>очередей в клиниках</dd>
+        </dl>
+        <p><a href="https://merehead.com/blog/neural-networks-health-industry-cases/?utm_source=chatgpt.com" target="_blank" rel="noopener">подробнее об исследовании</a></p>
+      </section>
+
+      <section id="surgery" class="article">
+        <h2>4. Помощь в хирургии</h2>
+        <p>ИИ используется даже во время операций. Например, нейросети помогали при микросшивании кровеносных сосудов диаметром менее <strong>0,1 мм</strong>, анализируя движения и повышая точность.</p>
+
+        <ul>
+          <li>система анализирует движения хирурга</li>
+          <li>помогает удерживать инструмент с большей точностью</li>
+          <li>снижает вероятность ошибки</li>
+        </ul>
+
+        <p>Подробнее: <a href="https://arxiv.org/abs/1805.00917?utm_source=chatgpt.com" target="_blank" rel="noopener">статья</a></p>
+
+        <h3>Операция с применением робот-ассистированной нейронавигационной системы</h3>
+
+        <div class="video-wrapper" style="margin-top:12px;position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)">
+          <iframe width="560" height="315" src="https://www.youtube.com/embed/jr7crlkkcnw" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+
+        <div style="margin-top:12px">
+          <img src="https://tapgo.biz:8443/tmcars/images/original/2025/07/11/19/07/87a66fb8-1ded-4b8e-9679-81be4d02f0b3.jpg" alt="пример изображения">
+          <p class="caption" style="margin-top:8px;color:var(--muted);font-size:13px">пример изображения (сохранено)</p>
+        </div>
+      </section>
+
+      <section id="survival" class="article">
+        <h2 style="color:#ff6b6b">5. Прогнозирование выживаемости пациентов</h2>
+        <p><strong>Модель Nnet-survival</strong> анализирует медицинные данные (возраст, диагнозы, результаты анализов) и оценивает вероятность выживаемости пациента в разные сроки. Это помогает планировать индивидуальное лечение, выбирать подходящие лекарства и поддерживать врачей при принятии решений.</p>
+
+        <div style="margin-top:12px">
+          <img src="https://ichef.bbci.co.uk/ace/ws/800/cpsprodpb/121BF/production/_104757147_gettyimages-962094932.jpg.webp" alt="пример">
+        </div>
+
+        <p style="margin-top:10px"><a href="https://arxiv.org/abs/1805.00917?utm_source=chatgpt.com" target="_blank" rel="noopener">Подробнее можно узнать в ссылке</a></p>
+      </section>
+
+      <section class="article">
+        <h2>Заключение</h2>
+        <p>Использование нейросетей в медицине перестаёт быть фантастикой и становится частью практики. Эти технологии помогают врачам точнее и быстрее ставить диагнозы, анализировать сложные изображения и прогнозировать результаты лечения. ИИ — не замена врачу, а надёжный помощник.</p>
+
+        <p><strong>В ближайшие годы</strong> ожидается ещё более активное внедрение ИИ: персонализированные планы лечения, разработка новых лекарств и умные медицинские системы, доступные каждому пациенту.</p>
+      </section>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="box sidebar right" aria-label="Правый сайдбар">
+      <div class="side-title">Контакты и ссылки</div>
+      <p class="muted">Если нужно — обращайся</p>
+      <p>Email: <a href="mailto:ainur.zubairova@gmail.com">ainur.zubairova@gmail.com</a></p>
+      <p>WhatsApp: <a href="https://wa.me/77001234567" target="_blank" rel="noopener">+7 747 921 4355</a></p>
+      <p style="margin-top:12px"><a class="btn" href="https://merehead.com/blog/neural-networks-health-industry-cases/?utm_source=chatgpt.com" target="_blank" rel="noopener">Исследование</a></p>
+    </aside>
+
+  </div> <!-- .main -->
+
+  <footer class="box site-footer">
+    <div class="foot-left">✨2025 — Все права защищены✨</div>
+    <div class="foot-right">Нужна правка? обратитесь к спецподдержке.</div>
+  </footer>
+
+</div> <!-- .wrap -->
+
+<script>
+  <!-- 🔹 Раздел для лабораторной №8 — Фильтрация -->
+<section class="box article" id="lab8">
+  <div class="edge"></div>
+  <h2 style="color:#1e90ff;text-shadow:0 0 8px #1e90ff;">Лабораторная работа №8 — Фильтрация</h2>
+  <p class="muted">Тема: Фильтрация элементов массива по условию.</p>
+
+  <div class="filter-box" style="margin-top:15px;">
+    <input id="numbersInput" type="text" placeholder="Введите числа через запятую" 
+           style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.05);
+                  border:1px solid rgba(255,255,255,0.1);color:white;font-size:15px;">
+    
+    <button onclick="filterPositive()" 
+            style="margin-top:10px;padding:10px 16px;border:none;border-radius:10px;
+                   background:linear-gradient(90deg,#1e90ff,#0f4c81);color:white;
+                   font-weight:700;cursor:pointer;transition:0.3s;">
+      🔍 Фильтровать положительные числа
+    </button>
+
+    <p id="result" style="margin-top:15px;color:#b8d9ff;font-size:16px;"></p>
+  </div>
+</section>
+
+<script>
+function filterPositive() {
+  const input = document.getElementById("numbersInput").value;
+  const numbers = input.split(",").map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+  const filtered = numbers.filter(n => n > 0);
+  document.getElementById("result").textContent = "Результат: " + filtered.join(", ");
+}
+</script>
+
+</script>
+
+</body>
+</html>
